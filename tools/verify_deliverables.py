@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Verification for order S1-INT-013 (#3062) facilitation kit.
+"""Verification for the member-service SOP workshop facilitation kit.
 
 Maps the 4 acceptance criteria to machine-checkable assertions:
   AC1 agenda precise to the minute, all segments total 210 minutes

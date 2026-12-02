@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Generate the A0 (landscape) Member Journey Blank Canvas PDF for order #3062.
+"""Generate the A0 (landscape) Member Journey Blank Canvas PDF.
 
 Page size: A0 landscape = 1189mm x 841mm (ISO 216 A0).
 Content: blank canvas with 3 lanes (入会阶段/使用阶段/续约阶段), per-node field
