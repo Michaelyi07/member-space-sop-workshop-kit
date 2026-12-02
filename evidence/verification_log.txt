@@ -1,0 +1,32 @@
+Python 3.13.14
+reportlab 5.1.0
+pypdf 7.2.0
+--- FMT: shared SOP card format ---
+[PASS] ACF: SOP card CSV header verbatim: sop_code,step_no,action,role,tool,output,time_limit,exception
+[PASS] ACF: each SOP card has <= 12 steps ({'SOP-MS-001': 8, 'SOP-MS-002': 6, 'SOP-MS-003': 7})
+[PASS] ACF: R / A / C / I role conventions defined with step time limits
+
+ALL SELECTED CHECKS PASSED
+--- AC1: agenda totaling 210 minutes ---
+[PASS] AC1: 8 agenda segments found (COUNT(segment)==8)
+[PASS] AC1: combined duration of all segments = 210 minutes (totaling 210 minutes)
+[PASS] AC1: start_min contiguous from minute 0 (precise to the minute, no gaps)
+[PASS] AC1: segment names match order wording verbatim (逐字)
+--- AC2: 3 task sheets, >=3 guiding questions per section ---
+[PASS] AC2: group task sheets present for all 3 target SOPs (SOP-MS-001/002/003)
+[PASS] AC2: each of the 3 group task sheets declares start_state and end_state (起点与终点)
+[PASS] AC2: each task sheet has >= 3 must-answer questions (必答问题: [6, 6, 6])
+[PASS] AC2: facilitator script has 8 sections, each with >= 3 guiding questions ([3, 3, 4, 3, 3, 4, 3, 3])
+[PASS] AC2: role_mix names appear verbatim: 会员经理/前台/运营/招商代表
+--- AC3: >=6 exception cards, all fictional ---
+[PASS] AC3: 8 exception scenario prompt cards found (>= 6)
+[PASS] AC3: every card carries fictional=true (all featuring fictional scenarios)
+[PASS] AC3: each card has scenario/trigger/branch/owner_role fields
+[PASS] AC3: order-named scenarios present verbatim: 企业更名/联系人离职/到期未续约也未退租/权益使用超额
+--- AC4: A0 canvas PDF + whiteboard steps ---
+[PASS] AC4: A0 Member Journey Canvas PDF exists (06_A0_member_journey_canvas.pdf, 6626 bytes)
+[PASS] AC4: PDF page size = A0 landscape (1189.0 x 841.0 mm, ISO 216 A0 841x1189mm landscape)
+[PASS] AC4: online whiteboard step-by-step instructions: 7 steps (>= 5)
+[PASS] AC4: online alternative = 视频会议 + 在线白板 (verbatim)
+
+ALL SELECTED CHECKS PASSED

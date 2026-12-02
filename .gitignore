@@ -1,0 +1,7 @@
+# internal-only files, not part of the public delivery
+delivery_brief.md
+evidence/precheck_result_*
+evidence/submit_*
+solution_text.txt
+__pycache__/
+*.pyc
