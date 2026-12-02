@@ -41,3 +41,4 @@ ALL SELECTED CHECKS PASSED
 [PASS] AC4: online alternative = 视频会议 + 在线白板 (verbatim)
 
 ALL SELECTED CHECKS PASSED
+SELFTEST OK: agenda 8 segments 210 minutes contiguous; 3 task sheets; 8 exception cards all fictional; codebook 6 respondent codes + 8 pain categories; 7 whiteboard steps; every script section >=3 questions
