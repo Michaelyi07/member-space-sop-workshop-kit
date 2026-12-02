@@ -89,16 +89,22 @@ def verify_ac2():
 
 
 def verify_ac3():
-    """AC3: >= 6 exception cards, all fictional."""
+    """AC3: >= 6 exception cards, all fictional (per-card check, not aggregate)."""
     text = read("05_exception_cards.md")
     cards = re.findall(r"card_id: (EC-\d+), fictional=true", text)
     check(3, len(cards) >= 6,
           "%d exception scenario prompt cards found (>= 6)" % len(cards),
           "only %d cards, need >= 6" % len(cards))
-    fictional_flags = re.findall(r"\| fictional \| true", text) + re.findall(r"fictional=true", text)
-    check(3, len(fictional_flags) >= len(cards),
-          "every card carries fictional=true (all featuring fictional scenarios)")
-    # every card body has scenario/trigger/branch/owner_role fields
+    blocks = re.split(r"^## EC-\d+", text, flags=re.M)[1:]
+    per_card = []
+    for b in blocks:
+        has_true = "fictional=true" in b or "| fictional | true" in b
+        has_false = "fictional=false" in b or "| fictional | false" in b
+        per_card.append(has_true and not has_false)
+    check(3, len(per_card) >= len(cards) and all(per_card),
+          "each card individually declares fictional=true and none declares fictional=false (%d/%d ok)"
+          % (sum(per_card), len(per_card)),
+          "per-card fictional check failed: %s" % per_card)
     fields = all(text.count(f) >= len(cards) for f in ("scenario", "trigger", "branch", "owner_role"))
     check(3, fields, "each card has scenario/trigger/branch/owner_role fields")
     named = ["企业更名", "联系人离职", "到期未续约也未退租", "权益使用超额"]
@@ -122,6 +128,15 @@ def verify_ac4():
         check(4, len(r.pages) == 1 and a0_landscape,
               "PDF page size = A0 landscape (%.1f x %.1f mm, ISO 216 A0 841x1189mm landscape)" % (w_mm, h_mm),
               "page size %.1f x %.1f mm is not A0 landscape" % (w_mm, h_mm))
+        # A3 tiled fallback (3x3, assembles to A0)
+        tiled = os.path.join(DOCS, "06b_A0_canvas_A3_tiled.pdf")
+        rt = PdfReader(tiled)
+        boxes = [p.mediabox for p in rt.pages]
+        a3 = [abs(float(b.width) / 72 * 25.4 - 420) < 2 and abs(float(b.height) / 72 * 25.4 - 297) < 2
+              for b in boxes]
+        check(4, os.path.isfile(tiled) and len(rt.pages) == 9 and all(a3),
+              "A3 tiled fallback: 9 pages, each A3 landscape (420x297mm), 3x3 grid assembling to A0",
+              "tiled PDF pages=%d a3_flags=%s" % (len(rt.pages), a3))
     except ImportError:
         FAILURES.append("AC4: pypdf not installed - cannot verify page size")
         print("[FAIL] AC4: pypdf required to verify A0 page size")
@@ -155,6 +170,46 @@ def verify_sop_card_format():
           "R / A / C / I role conventions defined with step time limits")
 
 
+def verify_bridges():
+    """Proposal deliverable-to-assertion map: template.xlsx + codebook.csv."""
+    xlsx_path = os.path.join(DOCS, "10_template.xlsx")
+    check("B", os.path.isfile(xlsx_path) and os.path.getsize(xlsx_path) > 1000,
+          "template.xlsx exists (field template with filled fictional examples)",
+          "template.xlsx missing")
+    try:
+        from openpyxl import load_workbook
+        ws = load_workbook(xlsx_path)["fields"]
+        header = [c.value for c in ws[1]]
+        check("B", header == ["section_id", "field_name", "filled_example"],
+              "template.xlsx header verbatim: section_id,field_name,filled_example",
+              "template.xlsx header mismatch: %s" % header)
+        sections = {r[0] for r in ws.iter_rows(min_row=2, values_only=True)}
+        examples = [r[2] for r in ws.iter_rows(min_row=2, values_only=True) if r[2]]
+        need = {"agenda", "task_sheet", "script", "exception_card", "canvas",
+                "whiteboard", "sop_card", "materials"}
+        check("B", need.issubset(sections) and len(examples) == ws.max_row - 1,
+              "all required sections present with a filled example on every row (%d rows)"
+              % (ws.max_row - 1),
+              "missing sections: %s" % (need - sections))
+    except ImportError:
+        FAILURES.append("B: openpyxl required to verify template.xlsx")
+        print("[FAIL] B: openpyxl required")
+    with open(os.path.join(DOCS, "09_codebook.csv"), encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.reader(f))
+    header = rows[0]
+    check("B", header == ["code", "definition", "fictional_example"],
+          "codebook.csv header verbatim: code,definition,fictional_example",
+          "codebook header mismatch: %s" % header)
+    codes = [r[0] for r in rows[1:] if r]
+    r_codes = [c for c in codes if re.fullmatch(r"R[1-6]", c)]
+    p_codes = [c for c in codes if re.fullmatch(r"P[1-8]", c)]
+    check("B", len(r_codes) == 6 and len(p_codes) == 8,
+          "codebook has 6 respondent codes (R1-R6) and 8 pain categories (P1-P8)",
+          "respondent codes=%s pain categories=%s" % (r_codes, p_codes))
+    filled = all(r[1] and r[2] for r in rows[1:] if r)
+    check("B", filled, "every codebook row has a definition and a fictional example")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ac1", action="store_true")
@@ -162,8 +217,9 @@ def main():
     ap.add_argument("--ac3", action="store_true")
     ap.add_argument("--ac4", action="store_true")
     ap.add_argument("--fmt", action="store_true", help="SOP card format check")
+    ap.add_argument("--bridges", action="store_true", help="template.xlsx + codebook.csv (proposal map)")
     args = ap.parse_args()
-    any_sel = any((args.ac1, args.ac2, args.ac3, args.ac4, args.fmt))
+    any_sel = any((args.ac1, args.ac2, args.ac3, args.ac4, args.fmt, args.bridges))
     if not any_sel or args.ac1:
         print("--- AC1: agenda totaling 210 minutes ---")
         verify_ac1()
@@ -179,6 +235,9 @@ def main():
     if args.fmt:
         print("--- FMT: shared SOP card format ---")
         verify_sop_card_format()
+    if args.bridges:
+        print("--- BRIDGES: template.xlsx + codebook.csv ---")
+        verify_bridges()
     if FAILURES:
         print("\nFAILURES (%d):" % len(FAILURES))
         for f in FAILURES:

@@ -1,10 +1,20 @@
 Python 3.13.14
-reportlab 5.1.0
+reportlab 5.1.3
+openpyxl 3.1.5
 pypdf 7.2.0
 --- FMT: shared SOP card format ---
 [PASS] ACF: SOP card CSV header verbatim: sop_code,step_no,action,role,tool,output,time_limit,exception
 [PASS] ACF: each SOP card has <= 12 steps ({'SOP-MS-001': 8, 'SOP-MS-002': 6, 'SOP-MS-003': 7})
 [PASS] ACF: R / A / C / I role conventions defined with step time limits
+
+ALL SELECTED CHECKS PASSED
+--- BRIDGES: template.xlsx + codebook.csv ---
+[PASS] ACB: template.xlsx exists (field template with filled fictional examples)
+[PASS] ACB: template.xlsx header verbatim: section_id,field_name,filled_example
+[PASS] ACB: all required sections present with a filled example on every row (42 rows)
+[PASS] ACB: codebook.csv header verbatim: code,definition,fictional_example
+[PASS] ACB: codebook has 6 respondent codes (R1-R6) and 8 pain categories (P1-P8)
+[PASS] ACB: every codebook row has a definition and a fictional example
 
 ALL SELECTED CHECKS PASSED
 --- AC1: agenda totaling 210 minutes ---
@@ -20,12 +30,13 @@ ALL SELECTED CHECKS PASSED
 [PASS] AC2: role_mix names appear verbatim: 会员经理/前台/运营/招商代表
 --- AC3: >=6 exception cards, all fictional ---
 [PASS] AC3: 8 exception scenario prompt cards found (>= 6)
-[PASS] AC3: every card carries fictional=true (all featuring fictional scenarios)
+[PASS] AC3: each card individually declares fictional=true and none declares fictional=false (8/8 ok)
 [PASS] AC3: each card has scenario/trigger/branch/owner_role fields
 [PASS] AC3: order-named scenarios present verbatim: 企业更名/联系人离职/到期未续约也未退租/权益使用超额
 --- AC4: A0 canvas PDF + whiteboard steps ---
-[PASS] AC4: A0 Member Journey Canvas PDF exists (06_A0_member_journey_canvas.pdf, 6626 bytes)
+[PASS] AC4: A0 Member Journey Canvas PDF exists (06_A0_member_journey_canvas.pdf, 6663 bytes)
 [PASS] AC4: PDF page size = A0 landscape (1189.0 x 841.0 mm, ISO 216 A0 841x1189mm landscape)
+[PASS] AC4: A3 tiled fallback: 9 pages, each A3 landscape (420x297mm), 3x3 grid assembling to A0
 [PASS] AC4: online whiteboard step-by-step instructions: 7 steps (>= 5)
 [PASS] AC4: online alternative = 视频会议 + 在线白板 (verbatim)
 
